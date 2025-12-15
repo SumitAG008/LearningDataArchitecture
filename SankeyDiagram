@@ -1,0 +1,44 @@
+The reasoning behind Sankey flows is to provide a visual, quantitative representation of flow dynamics — especially where volume, magnitude, or distribution across categories is key to understanding a system. Here's how that applies specifically in an organizational intelligence context like your Skill Matrix + OrgGen AI:
+
+ What is a Sankey Diagram?
+A Sankey diagram shows flows between nodes where:
+
+The width of the arrows is proportional to the flow quantity.
+
+It emphasizes major transfers, relationships, and losses.
+
+Originally used in energy and material flow analysis, now widely adopted in data science, HR, finance, and logistics.
+
+ Why Sankey Flows in Your Use Case?
+1. Workforce Transition Tracking
+Flow: From one department/team to another over time.
+
+Insight: Helps see internal mobility trends, attrition leaks, role evolution.
+
+2. Skill Distribution Across Business Units
+Flow: Skill categories → departments or geographies.
+
+Insight: Identifies skill hubs and gaps in specific teams.
+
+3. Training Impact Analysis
+Flow: Training program → skills gained → applied roles.
+
+Insight: Evaluate ROI of learning interventions.
+
+4. Budget Allocation vs. Workforce Utilization
+Flow: Budget allocations → cost centers → actual headcount or skill ROI.
+
+Insight: Identify overfunded departments with low output.
+
+5. Scenario Simulation (OrgGen AI)
+Flow: Current state → simulated restructuring.
+
+Insight: Model mergers, downsizing, and re-orgs and visualize people/resource movements.
+
+ Typical Sankey Nodes You Might Use:
+Source Node	Target Node	Metric (Width)
+Department A	Department B	Number of people moved
+Skill: Programming	Business Unit: R&D	Employees with skill
+Budget (2024)	Engineering / HR / Ops	% spend
+Contract Roles	Permanent Positions	Conversion count
+Training: Agile Coach	Roles: Scrum Master	# promoted

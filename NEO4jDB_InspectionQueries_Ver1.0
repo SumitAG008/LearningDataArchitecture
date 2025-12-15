@@ -1,0 +1,205 @@
+// ========== NEO4J DATABASE INSPECTION QUERIES ==========
+// Use these queries in Neo4j Browser or Desktop to understand your data structure
+
+// 1. CHECK DATABASE CONNECTION & BASIC INFO
+// First, verify you're connected to the right database
+:use aiorgstruc
+CALL db.info()
+
+// 2. DISCOVER ALL NODE TYPES (LABELS)
+CALL db.labels() YIELD label 
+RETURN label ORDER BY label
+
+// 3. COUNT NODES BY TYPE
+MATCH (n) 
+RETURN labels(n) as node_types, count(n) as count 
+ORDER BY count DESC
+
+// 4. DISCOVER ALL RELATIONSHIP TYPES
+CALL db.relationshipTypes() YIELD relationshipType 
+RETURN relationshipType ORDER BY relationshipType
+
+// 5. COUNT RELATIONSHIPS BY TYPE
+MATCH ()-[r]->() 
+RETURN type(r) as relationship_type, count(r) as count 
+ORDER BY count DESC
+
+// ========== EMPLOYEE DATA STRUCTURE ANALYSIS ==========
+
+// 6. INSPECT EMPLOYEE NODE PROPERTIES
+MATCH (e:Employee) 
+WITH e LIMIT 1
+RETURN keys(e) as employee_properties
+
+// 7. SAMPLE EMPLOYEE DATA (First 5 employees)
+MATCH (e:Employee) 
+RETURN e.employeeId, e.firstName, e.lastName, e.email, e.phone, e.title, e.department, e.isActive
+LIMIT 5
+
+// 8. CHECK FOR ADMIN USER
+MATCH (e:Employee)
+WHERE e.email = 'admin@admin.com'
+RETURN e
+
+// 9. FIND ALL UNIQUE DEPARTMENTS
+MATCH (e:Employee)
+RETURN DISTINCT e.department as department, count(e) as employee_count
+ORDER BY employee_count DESC
+
+// 10. CHECK EMPLOYEE EMAIL DOMAINS
+MATCH (e:Employee)
+WHERE e.email IS NOT NULL
+RETURN split(e.email, '@')[1] as email_domain, count(e) as count
+ORDER BY count DESC
+
+// ========== ORGANIZATIONAL STRUCTURE ANALYSIS ==========
+
+// 11. FIND ROOT EMPLOYEES (No Manager - CEOs/Top Level)
+MATCH (e:Employee)
+WHERE NOT (e)-[:REPORTS_TO]->()
+RETURN e.employeeId, e.firstName + ' ' + e.lastName as name, e.title, e.email
+
+// 12. REPORTING STRUCTURE - Direct Reports
+MATCH (manager:Employee)-[:REPORTS_TO*0..1]-(report:Employee)
+WHERE NOT (manager)-[:REPORTS_TO]->()
+RETURN manager.email as manager_email, 
+       manager.title as manager_title,
+       collect(report.email) as direct_reports,
+       size(collect(report.email)) as team_size
+ORDER BY team_size DESC
+
+// 13. FULL ORGANIZATIONAL HIERARCHY (3 levels deep)
+MATCH path = (ceo:Employee)-[:REPORTS_TO*0..3]-(emp:Employee)
+WHERE NOT (ceo)-[:REPORTS_TO]->()
+RETURN ceo.email as ceo_email,
+       [node in nodes(path) | node.firstName + ' ' + node.lastName + ' (' + node.title + ')'] as hierarchy_path,
+       length(path) as hierarchy_level
+
+// 14. CHECK FOR POSITION-BASED STRUCTURE (Alternative to direct employee relationships)
+MATCH (e:Employee)-[:HOLDS_POSITION]->(p:Position)
+RETURN e.email, e.title, p.title, p.positionId
+LIMIT 10
+
+// 15. POSITION REPORTING STRUCTURE (If using Position nodes)
+MATCH (emp:Employee)-[:HOLDS_POSITION]->(pos:Position)-[:REPORTS_TO]->(mgr_pos:Position)<-[:HOLDS_POSITION]-(mgr:Employee)
+RETURN emp.email as employee, 
+       emp.title as emp_title,
+       mgr.email as manager,
+       mgr.title as mgr_title
+LIMIT 10
+
+// ========== DATA QUALITY CHECKS ==========
+
+// 16. FIND EMPLOYEES WITHOUT EMAIL
+MATCH (e:Employee)
+WHERE e.email IS NULL OR e.email = ''
+RETURN count(e) as employees_without_email
+
+// 17. FIND EMPLOYEES WITHOUT PHONE
+MATCH (e:Employee)
+WHERE e.phone IS NULL OR e.phone = ''
+RETURN count(e) as employees_without_phone
+
+// 18. FIND DUPLICATE EMAILS
+MATCH (e:Employee)
+WHERE e.email IS NOT NULL
+WITH e.email as email, collect(e) as employees
+WHERE size(employees) > 1
+RETURN email, size(employees) as duplicate_count
+
+// 19. CHECK CIRCULAR REPORTING (This should return 0)
+MATCH path = (e:Employee)-[:REPORTS_TO*2..10]->(e)
+RETURN count(path) as circular_reports
+
+// 20. FIND ORPHANED EMPLOYEES (Active but no reporting structure)
+MATCH (e:Employee)
+WHERE e.isActive = true 
+  AND NOT (e)-[:REPORTS_TO]->() 
+  AND NOT ()-[:REPORTS_TO]->(e)
+RETURN e.employeeId, e.firstName + ' ' + e.lastName as name, e.title, e.email
+
+// ========== PERFORMANCE & ADDITIONAL DATA ==========
+
+// 21. CHECK FOR PERFORMANCE DATA
+MATCH (e:Employee)
+WHERE e.performanceScore IS NOT NULL
+RETURN min(e.performanceScore) as min_score,
+       max(e.performanceScore) as max_score,
+       avg(e.performanceScore) as avg_score,
+       count(e) as employees_with_scores
+
+// 22. DEPARTMENT STATISTICS
+MATCH (e:Employee)
+WHERE e.isActive = true
+RETURN e.department as department,
+       count(e) as employee_count,
+       avg(e.performanceScore) as avg_performance
+ORDER BY employee_count DESC
+
+// 23. MANAGER SPAN OF CONTROL
+MATCH (mgr:Employee)<-[:REPORTS_TO]-(report:Employee)
+RETURN mgr.email as manager,
+       mgr.title as manager_title,
+       count(report) as direct_reports
+ORDER BY direct_reports DESC
+LIMIT 10
+
+// ========== EXPORT SAMPLE DATA FOR FRONTEND TESTING ==========
+
+// 24. EXPORT HIERARCHICAL STRUCTURE (CEO + 2 levels)
+MATCH (ceo:Employee)
+WHERE NOT (ceo)-[:REPORTS_TO]->()
+OPTIONAL MATCH (ceo)<-[:REPORTS_TO]-(level1:Employee)
+OPTIONAL MATCH (level1)<-[:REPORTS_TO]-(level2:Employee)
+RETURN {
+  id: ceo.employeeId,
+  name: ceo.firstName + ' ' + ceo.lastName,
+  title: ceo.title,
+  department: ceo.department,
+  email: ceo.email,
+  phone: ceo.phone,
+  employeeId: ceo.employeeId,
+  performanceScore: ceo.performanceScore,
+  isCurrentUser: ceo.email = 'admin@admin.com',
+  children: collect(DISTINCT {
+    id: level1.employeeId,
+    name: level1.firstName + ' ' + level1.lastName,
+    title: level1.title,
+    department: level1.department,
+    email: level1.email,
+    phone: level1.phone,
+    employeeId: level1.employeeId,
+    performanceScore: level1.performanceScore,
+    isCurrentUser: false,
+    children: collect(DISTINCT {
+      id: level2.employeeId,
+      name: level2.firstName + ' ' + level2.lastName,
+      title: level2.title,
+      department: level2.department,
+      email: level2.email,
+      phone: level2.phone,
+      employeeId: level2.employeeId,
+      performanceScore: level2.performanceScore,
+      isCurrentUser: false
+    })
+  })
+} as organization_structure
+LIMIT 1
+
+// ========== TROUBLESHOOTING QUERIES ==========
+
+// 25. CHECK DATABASE CONSTRAINTS
+CALL db.constraints()
+
+// 26. CHECK DATABASE INDEXES
+CALL db.indexes()
+
+// 27. VERIFY SPECIFIC USER EXISTS
+MATCH (e:Employee)
+WHERE e.email IN ['admin@admin.com', 'sarah.johnson@techcorp.com', 'michael.chen@techcorp.com']
+RETURN e.email, e.firstName + ' ' + e.lastName as name, e.title
+
+// 28. CHECK TOTAL ACTIVE EMPLOYEES
+MATCH (e:Employee)
+WHERE e.isActive = true
+RETURN count(e) as total_active_employees

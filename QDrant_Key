@@ -1,0 +1,85 @@
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8
+
+
+
+curl \
+    -X GET 'https://042ee885-1d19-4090-aad0-98205cbe96e6.eu-west-2-0.aws.cloud.qdrant.io:6333' \
+    --header 'api-key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8'
+	
+	
+	grpcurl \
+    -import-path ./lib/api/src/grpc/proto/ \
+    -proto qdrant.proto -d '{}' \
+    -H "api-key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8" \
+    '042ee885-1d19-4090-aad0-98205cbe96e6.eu-west-2-0.aws.cloud.qdrant.io:6334' \
+    qdrant.Qdrant/HealthCheck
+	
+	
+	
+	from qdrant_client import QdrantClient
+
+qdrant_client = QdrantClient(
+    url="https://042ee885-1d19-4090-aad0-98205cbe96e6.eu-west-2-0.aws.cloud.qdrant.io:6333", 
+    api_key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8",
+)
+
+print(qdrant_client.get_collections())
+
+
+import {QdrantClient} from '@qdrant/js-client-rest';
+
+const client = new QdrantClient({
+    url: 'https://042ee885-1d19-4090-aad0-98205cbe96e6.eu-west-2-0.aws.cloud.qdrant.io:6333',
+    apiKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8',
+});
+
+try {
+    const result = await client.getCollections();
+    console.log('List of collections:', result.collections);
+} catch (err) {
+    console.error('Could not get collections:', err);
+}
+
+
+
+use qdrant_client::Qdrant;
+
+#[tokio::main]
+async fn main() {
+  let client = Qdrant::from_url("https://042ee885-1d19-4090-aad0-98205cbe96e6.eu-west-2-0.aws.cloud.qdrant.io:6334")
+      .api_key("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8")
+      .build()
+      .unwrap();
+      
+  let collections_list = client.list_collections().await;
+  let _ = dbg!(collections_list);
+}
+
+
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/qdrant/go-client/qdrant"
+)
+
+func main() {
+	client, err := qdrant.NewClient(&qdrant.Config{
+		Host:   "042ee885-1d19-4090-aad0-98205cbe96e6.eu-west-2-0.aws.cloud.qdrant.io",
+		Port:   6334,
+		APIKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.Mc_lX1PtdaQYxSdI7HAN_2roxaR7MbMd5dPRmDEe8t8",
+		UseTLS: true,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	collections, err := client.ListCollections(context.Background())
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(collections)
+}
