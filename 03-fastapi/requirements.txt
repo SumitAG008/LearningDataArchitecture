@@ -1,0 +1,20 @@
+# FastAPI dependencies
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# Database
+sqlalchemy>=2.0.0
+asyncpg>=0.29.0  # PostgreSQL async driver
+aiosqlite>=0.19.0  # SQLite async driver for development
+
+# Testing
+pytest>=7.0.0
+pytest-asyncio>=0.23.0
+httpx>=0.26.0  # Async HTTP client for testing
+
+# Optional but recommended
+python-multipart>=0.0.6  # Form data
+python-jose[cryptography]>=3.3.0  # JWT
+passlib[bcrypt]>=1.7.4  # Password hashing
